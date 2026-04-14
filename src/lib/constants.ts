@@ -1,6 +1,6 @@
 import { BarChart3, CreditCard, FileText, LayoutDashboard, Settings, Users, Wallet } from "lucide-react";
 
-import type { MetricCard, IntegrationRow, UIState } from "./types";
+import type { DashboardBranding, IntegrationRow, MetricCard, SidebarNavItem, UIState } from "./types";
 
 export const METRICS: MetricCard[] = [
   { label: "Total Revenue", value: "$48,200", delta: "+12.4%", trend: "up" },
@@ -19,22 +19,38 @@ export const TABLE_ROWS: IntegrationRow[] = [
 
 export const BAR_HEIGHTS = [38, 58, 42, 75, 50, 68, 60, 88, 72, 82, 56, 94];
 
-export const STATE_BUTTONS: { state: UIState; label: string }[] = [
-  { state: "success", label: "Success" },
-  { state: "loading", label: "Loading" },
-  { state: "error", label: "Error" },
-  { state: "empty", label: "Empty" },
-  { state: "offline", label: "Offline" },
-];
+export const UI_STATES: UIState[] = ["success", "loading", "error", "empty", "offline"];
 
-export const NAV_ITEMS = [
+export const DEFAULT_STATE_LABELS: Record<UIState, string> = {
+  success: "Success",
+  loading: "Loading",
+  error: "Error",
+  empty: "Empty",
+  offline: "Offline",
+};
+
+export const DEFAULT_STATE_SUBTITLES: Record<UIState, string> = {
+  loading: "FETCHING DATA...",
+  success: "APR 2026 · ALL INTEGRATIONS",
+  error: "FAILED · CODE 503",
+  empty: "NO DATA YET",
+  offline: "CACHED · 23 MINS OLD",
+};
+
+export const DEFAULT_BRANDING: DashboardBranding = {
+  initials: "DS",
+  name: "StateForge",
+  version: "v2.0",
+};
+
+export const DEFAULT_NAV_ITEMS: SidebarNavItem[] = [
   { icon: LayoutDashboard, label: "Overview", active: true },
   { icon: BarChart3, label: "Analytics" },
   { icon: CreditCard, label: "Transactions" },
   { icon: FileText, label: "Reports" },
 ];
 
-export const NAV_SETTINGS = [
+export const DEFAULT_NAV_SETTINGS: SidebarNavItem[] = [
   { icon: Settings, label: "Integrations" },
   { icon: Users, label: "Team" },
   { icon: Wallet, label: "Billing" },

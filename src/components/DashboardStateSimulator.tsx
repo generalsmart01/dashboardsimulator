@@ -6,12 +6,24 @@ import { Wifi, WifiOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ContentHeader, Sidebar, TopBar } from "@/components/ui";
 import { EmptyView, ErrorView, LoadingView, OfflineView, SuccessView } from "@/utils/views";
-import type { ThemeMode, UIState } from "@/lib/types";
+import type { DashboardSimulatorProps, ThemeMode, UIState } from "@/lib/types";
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
-export default function DashboardStateSimulator() {
-  const [activeState, setActiveState] = useState<UIState>("success");
+export default function DashboardStateSimulator({
+  title = "Revenue Overview",
+  stateSubtitles,
+  stateLabels,
+  enabledStates,
+  branding,
+  nav,
+  views,
+  initialState = "success",
+  activeState: controlledActiveState,
+  onActiveStateChange,
+  fullscreen = true,
+}: DashboardSimulatorProps = {}) {
+  const [internalActiveState, setInternalActiveState] = useState<UIState>(initialState);
   const [isRetrying, setIsRetrying] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [connectionToast, setConnectionToast] = useState<"offline" | "online" | null>(null);
@@ -29,6 +41,15 @@ export default function DashboardStateSimulator() {
     const timeoutId = window.setTimeout(() => setConnectionToast(null), 2200);
     return () => window.clearTimeout(timeoutId);
   }, [connectionToast]);
+
+  const activeState = controlledActiveState ?? internalActiveState;
+
+  const setActiveState = (state: UIState) => {
+    if (controlledActiveState === undefined) {
+      setInternalActiveState(state);
+    }
+    onActiveStateChange?.(state);
+  };
 
   const handleRetry = () => {
     setIsRetrying(true);
@@ -60,10 +81,19 @@ export default function DashboardStateSimulator() {
     }
   };
 
+  const stateViews = {
+    success: views?.success?.({ theme, onRetry: handleRetry }) ?? <SuccessView key="success" theme={theme} />,
+    loading: views?.loading?.({ theme, onRetry: handleRetry }) ?? <LoadingView key="loading" theme={theme} />,
+    error: views?.error?.({ theme, onRetry: handleRetry }) ?? <ErrorView key="error" onRetry={handleRetry} theme={theme} />,
+    empty: views?.empty?.({ theme, onRetry: handleRetry }) ?? <EmptyView key="empty" theme={theme} />,
+    offline: views?.offline?.({ theme, onRetry: handleRetry }) ?? <OfflineView key="offline" theme={theme} />,
+  };
+
   return (
     <div
       className={cn(
-        "flex flex-col h-screen w-full font-['Outfit',sans-serif]",
+        "flex flex-col w-full font-['Outfit',sans-serif]",
+        fullscreen ? "h-screen" : "min-h-[700px]",
         theme === "light" ? "bg-zinc-50 text-zinc-700" : "bg-[#080b12] text-zinc-300",
       )}
     >
@@ -72,6 +102,9 @@ export default function DashboardStateSimulator() {
         isRetrying={isRetrying}
         theme={theme}
         isSidebarOpen={isSidebarOpen}
+        branding={branding}
+        stateLabels={stateLabels}
+        enabledStates={enabledStates}
         onStateChange={handleStateChange}
         onThemeToggle={toggleTheme}
         onSidebarToggle={toggleSidebar}
@@ -100,6 +133,10 @@ export default function DashboardStateSimulator() {
             >
               <Sidebar
                 theme={theme}
+                mainLabel={nav?.mainLabel}
+                configLabel={nav?.configLabel}
+                mainItems={nav?.mainItems}
+                configItems={nav?.configItems}
                 className="h-full !w-[240px] border-r border-b-0 overflow-y-auto overflow-x-hidden"
                 onNavigate={() => setIsSidebarOpen(false)}
               />
@@ -137,19 +174,22 @@ export default function DashboardStateSimulator() {
 
       {/* Body */}
       <div className="flex flex-col lg:flex-row flex-1 min-h-0">
-        <Sidebar theme={theme} className="hidden lg:block" />
+        <Sidebar
+          theme={theme}
+          mainLabel={nav?.mainLabel}
+          configLabel={nav?.configLabel}
+          mainItems={nav?.mainItems}
+          configItems={nav?.configItems}
+          className="hidden lg:block"
+        />
 
         {/* Main Content */}
         <main className={cn("flex-1 overflow-y-auto", theme === "light" ? "bg-zinc-50" : "bg-[#080b12]")}>
-          <ContentHeader activeState={activeState} theme={theme} />
+          <ContentHeader activeState={activeState} theme={theme} title={title} stateSubtitles={stateSubtitles} />
 
           {/* State Views with AnimatePresence */}
           <AnimatePresence mode="wait">
-            {activeState === "success" && <SuccessView key="success" theme={theme} />}
-            {activeState === "loading" && <LoadingView key="loading" theme={theme} />}
-            {activeState === "error" && <ErrorView key="error" onRetry={handleRetry} theme={theme} />}
-            {activeState === "empty" && <EmptyView key="empty" theme={theme} />}
-            {activeState === "offline" && <OfflineView key="offline" theme={theme} />}
+            <div key={activeState}>{stateViews[activeState]}</div>
           </AnimatePresence>
         </main>
       </div>

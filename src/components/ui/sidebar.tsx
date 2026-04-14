@@ -1,15 +1,23 @@
 import { cn } from "@/lib/utils";
 
-import { NAV_ITEMS, NAV_SETTINGS } from "../../lib/constants";
-import type { ThemeMode } from "../../lib/types";
+import { DEFAULT_NAV_ITEMS, DEFAULT_NAV_SETTINGS } from "../../lib/constants";
+import type { SidebarNavItem, ThemeMode } from "../../lib/types";
 
 export function Sidebar({
   theme,
   className,
+  mainLabel = "Main",
+  configLabel = "Config",
+  mainItems = DEFAULT_NAV_ITEMS,
+  configItems = DEFAULT_NAV_SETTINGS,
   onNavigate,
 }: {
   theme: ThemeMode;
   className?: string;
+  mainLabel?: string;
+  configLabel?: string;
+  mainItems?: SidebarNavItem[];
+  configItems?: SidebarNavItem[];
   onNavigate?: () => void;
 }) {
   const isLight = theme === "light";
@@ -23,10 +31,10 @@ export function Sidebar({
       )}
     >
       <p className={cn("block font-mono text-[9px] text-left tracking-[0.12em] uppercase px-4 pb-1.5", isLight ? "text-zinc-400" : "text-zinc-800")}>
-        Main
+        {mainLabel}
       </p>
       <div className="flex-col gap-1 px-2 lg:px-0 min-w-max">
-        {NAV_ITEMS.map(({ icon: Icon, label, active }) => (
+        {mainItems.map(({ icon: Icon, label, active }) => (
           <div
             key={label}
             onClick={onNavigate}
@@ -48,10 +56,10 @@ export function Sidebar({
       </div>
       <hr className={cn("my-2 lg:my-3", isLight ? "border-zinc-200" : "border-zinc-900")} />
       <p className={cn("block font-mono text-[9px] text-left tracking-[0.12em] uppercase px-4 pb-1.5", isLight ? "text-zinc-400" : "text-zinc-800")}>
-        Config
+        {configLabel}
       </p>
       <div className="flex-col gap-1 px-2 lg:px-0 min-w-max">
-        {NAV_SETTINGS.map(({ icon: Icon, label }) => (
+        {configItems.map(({ icon: Icon, label }) => (
           <div
             key={label}
             onClick={onNavigate}

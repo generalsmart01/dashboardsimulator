@@ -2,15 +2,18 @@ import { Menu, Moon, Sun, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-import { STATE_BUTTONS } from "../../lib/constants";
+import { DEFAULT_BRANDING, DEFAULT_STATE_LABELS, UI_STATES } from "../../lib/constants";
 import { getStateButtonClass } from "../../utils/utils";
-import type { ThemeMode, UIState } from "../../lib/types";
+import type { DashboardBranding, ThemeMode, UIState } from "../../lib/types";
 
 export function TopBar({
   activeState,
   isRetrying,
   theme,
   isSidebarOpen,
+  branding,
+  stateLabels,
+  enabledStates = UI_STATES,
   onStateChange,
   onThemeToggle,
   onSidebarToggle,
@@ -19,11 +22,16 @@ export function TopBar({
   isRetrying: boolean;
   theme: ThemeMode;
   isSidebarOpen: boolean;
+  branding?: Partial<DashboardBranding>;
+  stateLabels?: Partial<Record<UIState, string>>;
+  enabledStates?: UIState[];
   onStateChange: (state: UIState) => void;
   onThemeToggle: () => void;
   onSidebarToggle: () => void;
 }) {
   const isLight = theme === "light";
+  const resolvedBranding = { ...DEFAULT_BRANDING, ...branding };
+  const resolvedStateLabels = { ...DEFAULT_STATE_LABELS, ...stateLabels };
 
   return (
     <header
@@ -46,17 +54,19 @@ export function TopBar({
             {isSidebarOpen ? <X className="h-3.5 w-3.5" /> : <Menu className="h-3.5 w-3.5" />}
           </button>
           <div className="w-7 h-7 bg-blue-500 rounded-md flex items-center justify-center font-mono text-[10px] font-bold text-white">
-            DS
+            {resolvedBranding.initials}
           </div>
-          <span className={cn("text-sm font-bold tracking-tight", isLight ? "text-zinc-900" : "text-zinc-100")}>StateForge</span>
-          <span
-            className={cn(
-              "font-mono text-[9px] border px-1.5 py-0.5 rounded",
-              isLight ? "text-zinc-500 border-zinc-300" : "text-zinc-700 border-zinc-800",
-            )}
-          >
-            v2.0
-          </span>
+          <span className={cn("text-sm font-bold tracking-tight", isLight ? "text-zinc-900" : "text-zinc-100")}>{resolvedBranding.name}</span>
+          {resolvedBranding.version && (
+            <span
+              className={cn(
+                "font-mono text-[9px] border px-1.5 py-0.5 rounded",
+                isLight ? "text-zinc-500 border-zinc-300" : "text-zinc-700 border-zinc-800",
+              )}
+            >
+              {resolvedBranding.version}
+            </span>
+          )}
         </div>
         
         <button
@@ -73,14 +83,14 @@ export function TopBar({
       </div>
 
       <div className="flex gap-1.5 items-center flex-wrap">
-        {STATE_BUTTONS.map(({ state, label }) => (
+        {enabledStates.map((state) => (
           <button
             key={state}
             className={getStateButtonClass(activeState, state)}
             onClick={() => onStateChange(state)}
             disabled={isRetrying}
           >
-            {label.toUpperCase()}
+            {resolvedStateLabels[state].toUpperCase()}
           </button>
         ))}
       </div>

@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 
+import { DEFAULT_STATE_SUBTITLES } from "../lib/constants";
 import type { UIState } from "../lib/types";
 
 export function getStateButtonClass(activeState: UIState, state: UIState) {
@@ -17,12 +18,6 @@ export function getStateButtonClass(activeState: UIState, state: UIState) {
   );
 }
 
-export function getStateSubtitle(state: UIState) {
-  return {
-    loading: "FETCHING DATA...",
-    success: "APR 2026 · ALL INTEGRATIONS",
-    error: "FAILED · CODE 503",
-    empty: "NO DATA YET",
-    offline: "CACHED · 23 MINS OLD",
-  }[state];
+export function getStateSubtitle(state: UIState, subtitles: Partial<Record<UIState, string>> = {}) {
+  return subtitles[state] ?? DEFAULT_STATE_SUBTITLES[state];
 }

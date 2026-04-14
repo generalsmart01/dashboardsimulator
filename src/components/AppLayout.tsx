@@ -49,7 +49,7 @@ export default function AppLayout() {
 
   return (
     <div className="h-screen overflow-hidden bg-[#080b12] text-zinc-300 font-['Outfit',sans-serif]">
-      <div className="flex h-full flex-col lg:flex-row">
+      <div className="flex h-full min-h-0 flex-col lg:flex-row">
         {isMobileSidebarOpen && (
           <div className="fixed inset-0 z-40 bg-black/60 lg:hidden" onClick={() => setIsMobileSidebarOpen(false)} aria-hidden="true" />
         )}
@@ -97,7 +97,12 @@ export default function AppLayout() {
           </nav>
         </aside>
 
-        <main className={cn("min-w-0 flex-1 lg:h-screen lg:overflow-y-auto", isSidebarCollapsed ? "lg:ml-[76px]" : "lg:ml-[250px]")}>
+        <main
+          className={cn(
+            "min-w-0 min-h-0 flex-1 overflow-y-auto",
+            isSidebarCollapsed ? "lg:ml-[76px]" : "lg:ml-[250px]",
+          )}
+        >
           <header className="sticky top-0 z-20 flex items-center justify-between border-b border-zinc-900 bg-[#0c1018] px-4 py-3 sm:px-6">
             <div className="flex items-center gap-2">
               <button
